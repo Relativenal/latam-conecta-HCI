@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LATAM Conecta — Prototipo UX/UI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Barra superior de marca y accesibilidad -->
+    <header class="app-header">
+      <div class="brand">
+        <span class="brand-logo" aria-hidden="true">✈</span>
+        <span class="brand-name">LATAM CONECTA</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-contrast" class="icon-btn" title="Alto contraste / Texto grande" aria-label="Alternar lectura fácil">Aa+</button>
+        <span class="connection-badge" title="Modo offline disponible">● En línea</span>
+      </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="app-content" id="main-content">
+      
+      <!-- =========================================================
+           PANTALLA 1: INICIO - MIS VIAJES DE TRABAJO
+           ========================================================= -->
+      <section id="screen-inicio" class="screen active" aria-labelledby="title-inicio">
+        <h1 id="title-inicio" class="screen-title">Mis viajes de trabajo</h1>
+
+        <!-- Tarjeta: Próximo vuelo -->
+        <article class="card card-flight">
+          <div class="card-label">Próximo vuelo</div>
+          <div class="flight-route">
+            <span class="city">Lima</span>
+            <span class="route-arrow">➔</span>
+            <span class="city">Cusco</span>
+          </div>
+          <div class="flight-meta">
+            <span>📅 12 dic.</span>
+            <span>🕒 8:30 am</span>
+            <span class="badge-ok">Check-in listo</span>
+          </div>
+        </article>
+
+        <!-- Tarjeta: Alerta predictiva IA -->
+        <article class="card card-ai-alert" id="ai-delay-card" role="region" aria-label="Alerta predictiva de inteligencia artificial">
+          <div class="ai-header">
+            <span class="ai-tag">✨ Alerta predictiva IA</span>
+          </div>
+          <p class="ai-main-text"><strong>Posible retraso por: 40 min</strong></p>
+          <p class="ai-sub-text">Alternativa de vuelo sugerida: <strong>9:15 am</strong> (Misma tarifa, sin costo adicional)</p>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="openModal('modal-revisar-vuelo')">Revisar</button>
+            <button class="btn btn-outline" onclick="dismissAlert('ai-delay-card')">Descartar</button>
+          </div>
+        </article>
+
+        <!-- Sección: Reservas frecuentes -->
+        <h2 class="section-heading">Reservas frecuentes</h2>
+        <article class="card card-row">
+          <div class="row-info">
+            <strong>Lima - Arequipa</strong>
+            <span class="muted">Tarifa Estándar · Último viaje: Nov</span>
+          </div>
+          <button class="btn btn-secondary" onclick="openModal('modal-repetir')">Repetir reserva</button>
+        </article>
+
+        <!-- Sección: Mis millas -->
+        <h2 class="section-heading">Mis millas</h2>
+        <article class="card card-row">
+          <div class="row-info">
+            <strong class="miles-amount">12,500 millas</strong>
+            <span class="muted">Categoría Gold · Vigentes</span>
+          </div>
+          <button class="btn btn-secondary" onclick="openModal('modal-millas')">Simular canje</button>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           PANTALLA 2: VIAJES - PLANIFICA TU SIGUIENTE VIAJE
+           ========================================================= -->
+      <section id="screen-viajes" class="screen" aria-labelledby="title-viajes">
+        <h1 id="title-viajes" class="screen-title text-center">Planifica tu siguiente viaje</h1>
+
+        <!-- Ruta seleccionada -->
+        <div class="route-banner">
+          <label for="route-select" class="sr-only">Ruta de viaje</label>
+          <select id="route-select" class="route-selector" onchange="updateDestinationInfo()">
+            <option value="SCL" selected>LIMA - SANTIAGO</option>
+            <option value="BOG">LIMA - BOGOTÁ</option>
+            <option value="MIA">LIMA - MIAMI</option>
+          </select>
+        </div>
+
+        <!-- Compara tarifas -->
+        <article class="card">
+          <h2 class="card-subtitle">Compara tarifas:</h2>
+          <div class="fare-grid">
+            <div class="fare-box selected" id="fare-basica" onclick="selectFare('basica')" tabindex="0" role="button" aria-pressed="true">
+              <span class="fare-name">Básica</span>
+              <span class="fare-price">$350</span>
+              <span class="fare-baggage bad">✕ Sin maleta</span>
+              <span class="fare-note">Solo bolso personal</span>
+            </div>
+            <div class="fare-box" id="fare-estandar" onclick="selectFare('estandar')" tabindex="0" role="button" aria-pressed="false">
+              <span class="fare-badge">Recomendada</span>
+              <span class="fare-name">Estándar</span>
+              <span class="fare-price">$450</span>
+              <span class="fare-baggage good">✓ Incluye maleta</span>
+              <span class="fare-note">Equipaje de mano 12 kg</span>
+            </div>
+          </div>
+          <p id="fare-feedback" class="helper-text">Tarifa seleccionada: <strong>Básica ($350)</strong>. No incluye equipaje de cabina ni bodega.</p>
+        </article>
+
+        <!-- Verifica tu equipaje -->
+        <article class="card">
+          <h2 class="card-subtitle">Verifica tu equipaje</h2>
+          <div class="baggage-checker">
+            <div class="suitcase-visual" aria-hidden="true">
+              <svg viewBox="0 0 64 80" width="64" height="80" fill="none" stroke="currentColor" stroke-width="3">
+                <path d="M22 18V10a4 4 0 0 1 4-4h12a4 4 0 0 1 4 4v8" />
+                <rect x="12" y="18" width="40" height="52" rx="8" />
+                <line x1="24" y1="30" x2="40" y2="30" />
+                <circle cx="20" cy="73" r="3" fill="currentColor" />
+                <circle cx="44" cy="73" r="3" fill="currentColor" />
+              </svg>
+            </div>
+            <div class="baggage-actions">
+              <button class="btn btn-primary btn-block" onclick="openModal('modal-ar')">📷 Medición con realidad aumentada</button>
+              <button class="btn btn-outline btn-block" onclick="openModal('modal-manual')">📏 Medir manualmente</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Información del destino -->
+        <article class="card card-destination">
+          <div class="dest-details">
+            <h2 class="card-subtitle">Información del destino:</h2>
+            <p id="dest-city"><strong>Santiago - Chile</strong></p>
+            <p id="dest-lang" class="muted">Idioma: español</p>
+          </div>
+          <button class="btn btn-secondary" onclick="openModal('modal-requisitos')">Ver requisitos</button>
+        </article>
+      </section>
+
+      <!-- =========================================================
+           PANTALLA 3: VIAJE EN FAMILIA
+           ========================================================= -->
+      <section id="screen-familia" class="screen" aria-labelledby="title-familia">
+        <h1 id="title-familia" class="screen-title">Viaje en familia</h1>
+
+        <!-- Presupuesto familiar -->
+        <article class="card card-budget">
+          <h2 class="card-subtitle">Presupuesto familiar</h2>
+          <p class="budget-route">4 pasajeros: <strong>Lima - Cusco</strong></p>
+          <ul class="budget-list">
+            <li><span>Boletos (4 adultos/niños):</span> <strong>$1,200</strong></li>
+            <li><span>Equipaje y asientos juntos:</span> <strong id="family-extras">$300</strong></li>
+          </ul>
+          <div class="budget-total">
+            <span>Total transparente:</span>
+            <strong id="family-total">$1,500</strong>
+          </div>
+        </article>
+
+        <!-- Optimizador IA -->
+        <article class="card card-ai-alert" id="ai-optimizer-card">
+          <div class="ai-header">
+            <span class="ai-tag">✨ OPTIMIZADOR IA</span>
+          </div>
+          <p class="ai-main-text"><strong>Ahorro sugerido: $200</strong></p>
+          <p class="ai-sub-text">Agrupando 2 maletas compartidas de 23 kg para los 4 pasajeros.</p>
+          <div class="btn-group">
+            <button class="btn btn-primary" onclick="openModal('modal-optimizador')">Revisar</button>
+            <button class="btn btn-outline" onclick="dismissAlert('ai-optimizer-card')">Descartar</button>
+          </div>
+        </article>
+
+        <!-- Asientos familiares -->
+        <article class="card">
+          <h2 class="card-subtitle">Asientos familiares (Fila conjunta)</h2>
+          <div class="seats-row" id="family-seats-display">
+            <div class="seat-box">12A</div>
+            <div class="seat-box">12B</div>
+            <div class="seat-box">12C</div>
+            <div class="seat-box">12D</div>
+          </div>
+          <button class="btn btn-outline btn-block" onclick="openModal('modal-asientos')">Cambiar asientos</button>
+        </article>
+
+        <!-- Condiciones de cambio -->
+        <article class="card card-row">
+          <div>
+            <h2 class="card-subtitle">Condiciones de cambio:</h2>
+            <span class="muted">1 cambio sin penalidad antes del vuelo</span>
+          </div>
+          <button class="btn btn-secondary" onclick="openModal('modal-condiciones')">Comparar tarifas</button>
+        </article>
+      </section>
+
+    </main>
+
+    <!-- Barra de navegación inferior (Idéntica al wireframe) -->
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-item active" data-target="screen-inicio" onclick="switchScreen('screen-inicio', this)">
+        <span class="nav-icon" aria-hidden="true">🏠</span>
+        <span class="nav-label">Inicio</span>
+      </button>
+      <button class="nav-item" data-target="screen-viajes" onclick="switchScreen('screen-viajes', this)">
+        <span class="nav-icon" aria-hidden="true">✈️</span>
+        <span class="nav-label">Viajes</span>
+      </button>
+      <button class="nav-item" data-target="screen-familia" onclick="switchScreen('screen-familia', this)">
+        <span class="nav-icon" aria-hidden="true">👨‍👩‍👧‍👦</span>
+        <span class="nav-label">Familia</span>
+      </button>
+      <button class="nav-item" onclick="openModal('modal-privacidad')">
+        <span class="nav-icon" aria-hidden="true">👤</span>
+        <span class="nav-label">Perfil</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- =========================================================
+       MODALES INTERACTIVOS (Transparencia, Confirmación y Control)
+       ========================================================= -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" onclick="closeAllModals()"></div>
+
+  <!-- Modal Revisar Alternativa Vuelo (Pantalla 1) -->
+  <div id="modal-revisar-vuelo" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Detalle de alternativa IA</h3>
+    <p>Se detectó congestión climática en Cusco para el vuelo de las 8:30 am.</p>
+    <div class="modal-box">
+      <p><strong>Vuelo propuesto:</strong> LA 2045 · 9:15 am</p>
+      <p><strong>Asiento conservado:</strong> 4A (Ventana)</p>
+      <p><strong>Costo de cambio:</strong> $0.00</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="confirmFlightChange()">Confirmar cambio</button>
+      <button class="btn btn-outline" onclick="closeAllModals()">Mantener 8:30 am</button>
+    </div>
+  </div>
+
+  <!-- Modal Repetir Reserva (Pantalla 1) -->
+  <div id="modal-repetir" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Repetir reserva frecuente</h3>
+    <p>Ruta: <strong>Lima - Arequipa</strong> · Tarifa Estándar (incluye maleta de cabina).</p>
+    <p class="muted">Prevención de errores: Deberás revisar el resumen final antes de efectuar cualquier cobro.</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="closeAllModals()">Continuar a fechas</button>
+      <button class="btn btn-outline" onclick="closeAllModals()">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- Modal Simular Canje Millas (Pantalla 1) -->
+  <div id="modal-millas" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Simulador de Millas LATAM Pass</h3>
+    <p>Saldo disponible: <strong>12,500 millas</strong></p>
+    <div class="modal-box">
+      <p>✅ <strong>Lima - Cusco (Ida):</strong> 6,500 millas + $12 tasas</p>
+      <p>✅ <strong>Upgrade a cabina Premium:</strong> 4,000 millas</p>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="closeAllModals()">Entendido</button>
+  </div>
+
+  <!-- Modal Realidad Aumentada Equipaje (Pantalla 2) -->
+  <div id="modal-ar" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Medición con Realidad Aumentada</h3>
+    <div class="ar-preview">
+      <div class="ar-frame">
+        <span>[ Escaneando maleta... ]</span>
+        <strong>55 cm × 35 cm × 25 cm</strong>
+        <span class="badge-ok">✓ Cumple equipaje de mano</span>
+      </div>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="closeAllModals()">Guardar verificación</button>
+  </div>
+
+  <!-- Modal Medición Manual (Pantalla 2) -->
+  <div id="modal-manual" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Medir equipaje manualmente</h3>
+    <div class="form-grid">
+      <label>Alto (cm): <input type="number" id="bag-h" value="55" /></label>
+      <label>Ancho (cm): <input type="number" id="bag-w" value="35" /></label>
+      <label>Largo (cm): <input type="number" id="bag-d" value="25" /></label>
+    </div>
+    <p id="manual-result" class="helper-text">Dimensiones válidas para cabina (Máx. 55×35×25 cm).</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="checkManualBag()">Validar medidas</button>
+      <button class="btn btn-outline" onclick="closeAllModals()">Cerrar</button>
+    </div>
+  </div>
+
+  <!-- Modal Requisitos Destino (Pantalla 2) -->
+  <div id="modal-requisitos" class="modal hidden" role="dialog" aria-modal="true">
+    <h3 id="req-title">Requisitos oficiales: Santiago - Chile</h3>
+    <ul class="req-list" id="req-list">
+      <li>🪪 <strong>Documento:</strong> DNI vigente o Pasaporte (mín. 6 meses).</li>
+      <li>📋 <strong>Aduanas:</strong> Declaración Jurada Digital SAG obligatoria.</li>
+      <li>💉 <strong>Salud:</strong> Sin restricciones sanitarias vigentes.</li>
+    </ul>
+    <button class="btn btn-primary btn-block" onclick="closeAllModals()">Cerrar guía</button>
+  </div>
+
+  <!-- Modal Optimizador Familia (Pantalla 3) -->
+  <div id="modal-optimizador" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Detalle del Optimizador IA</h3>
+    <p>Actualmente tienes 4 maletas individuales ($300). Al cambiar a <strong>2 maletas familiares compartidas</strong> ahorras <strong>$200</strong>.</p>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="applyFamilySavings()">Aplicar ahorro ($1,300 total)</button>
+      <button class="btn btn-outline" onclick="closeAllModals()">Mantener actual</button>
+    </div>
+  </div>
+
+  <!-- Modal Cambiar Asientos Familia (Pantalla 3) -->
+  <div id="modal-asientos" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Seleccionar fila familiar</h3>
+    <p>Elige una fila disponible con 4 asientos juntos:</p>
+    <div class="btn-group-col">
+      <button class="btn btn-outline" onclick="changeFamilySeats(['12A','12B','12C','12D'])">Fila 12 (12A - 12D) · Estándar</button>
+      <button class="btn btn-outline" onclick="changeFamilySeats(['15A','15B','15C','15D'])">Fila 15 (15A - 15D) · Cerca a salida</button>
+    </div>
+  </div>
+
+  <!-- Modal Condiciones de Cambio (Pantalla 3) -->
+  <div id="modal-condiciones" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Condiciones de cambio y tarifas</h3>
+    <div class="modal-box">
+      <p><strong>Tarifa Familiar Plus:</strong> Permite reprogramar fecha u hora sin multa hasta 3 horas antes del vuelo.</p>
+      <p><strong>Reembolso:</strong> 100% en billetera LATAM Wallet.</p>
+    </div>
+    <button class="btn btn-primary btn-block" onclick="closeAllModals()">Cerrar</button>
+  </div>
+
+  <!-- Modal Perfil y Privacidad (Transparencia de datos) -->
+  <div id="modal-privacidad" class="modal hidden" role="dialog" aria-modal="true">
+    <h3>Perfil y Protección de Datos</h3>
+    <p>Tus documentos de identidad y métodos de pago están cifrados bajo estándar PCI-DSS.</p>
+    <p class="muted">Tú decides qué datos compartir para recomendaciones de IA. Puedes revocar permisos en cualquier momento.</p>
+    <button class="btn btn-primary btn-block" onclick="closeAllModals()">Cerrar</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
